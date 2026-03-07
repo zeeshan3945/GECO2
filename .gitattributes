@@ -1,1 +1,2 @@
 *.pth filter=lfs diff=lfs merge=lfs -text
+CNTQG_multitrain_ca44.pth filter=lfs diff=lfs merge=lfs -text
