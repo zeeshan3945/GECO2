@@ -2,6 +2,10 @@
 
 This guide explains how to run `auto_annotate_from_coco_prompt.py` end-to-end.
 
+It also includes CVAT-to-CVAT workflows using:
+- `auto_annotate_from_cvat_prompt.py`
+- `auto_annotate_from_cvat_prompt_with_grid.py`
+
 ## 1) Open project directory
 
 ```bash
@@ -80,6 +84,44 @@ On success, the script prints:
 Expected output path:
 
 - `/opt/workspace_zeeshan/yoloe_exploring/images/yoloe_images/annotations/instances_default.json`
+
+## 9) CVAT task -> CVAT task (no local COCO export required)
+
+If you already annotated one frame in CVAT and want to propagate that class through the task:
+
+```bash
+python auto_annotate_from_cvat_prompt.py \
+  --cvat-host "https://app.cvat.ai" \
+  --cvat-username "<username>" \
+  --cvat-password "<password>" \
+  --task-id <task_id> \
+  --object-name "<class_name>" \
+  --weights /opt/workspace_zeeshan/GECO2_for_Object_detection/GECO2/CNTQG_multitrain_ca44.pth
+```
+
+## 10) High-resolution CVAT tasks with grid tiling
+
+For high-resolution images, use the grid script:
+
+```bash
+python auto_annotate_from_cvat_prompt_with_grid.py \
+  --cvat-host "https://app.cvat.ai" \
+  --cvat-username "<username>" \
+  --cvat-password "<password>" \
+  --task-id <task_id> \
+  --object-name "<class_name>" \
+  --weights /opt/workspace_zeeshan/GECO2_for_Object_detection/GECO2/CNTQG_multitrain_ca44.pth \
+  --grid 6x4 \
+  --score-threshold 0.65 \
+  --min-confidence 0.5
+```
+
+Optional grid flags:
+- `--include-prompt-frame` (useful if task has one image)
+- `--annotate-even-if-target-exists`
+- `--enforce-color-0-255` (binary threshold: `>150` to `255`, else `0`)
+- `--prompt-debug-image-path /path/to/prompt_filtered.jpg`
+- `--save-debug-dir /path/to/debug_dir`
 
 ## Optional arguments
 

@@ -63,6 +63,58 @@ python demo_gradio.py
 
 
 
+## CVAT Auto-Annotation Scripts
+
+This repository includes scripts for prompt-based auto-annotation directly in CVAT tasks.
+
+### 1) CVAT prompt propagation (no grid)
+
+Script: `auto_annotate_from_cvat_prompt.py`
+
+Use this when one frame in a task is already annotated with the target class and you want to propagate to the rest of the task.
+
+```bash
+python auto_annotate_from_cvat_prompt.py \
+  --cvat-host "https://app.cvat.ai" \
+  --cvat-username "<username>" \
+  --cvat-password "<password>" \
+  --task-id <task_id> \
+  --object-name "<class_name>" \
+  --weights CNTQG_multitrain_ca44.pth
+```
+
+Notes:
+- Keeps existing annotations for other classes unchanged.
+- By default, skips frames that already contain the target class.
+- Use `--annotate-even-if-target-exists` to also annotate those frames.
+
+### 2) CVAT prompt propagation with grid tiling
+
+Script: `auto_annotate_from_cvat_prompt_with_grid.py`
+
+Use this for high-resolution images. The script tiles prompt and target frames, runs detection per tile, then maps detections back to full-image coordinates before upload.
+
+```bash
+python auto_annotate_from_cvat_prompt_with_grid.py \
+  --cvat-host "https://app.cvat.ai" \
+  --cvat-username "<username>" \
+  --cvat-password "<password>" \
+  --task-id <task_id> \
+  --object-name "<class_name>" \
+  --weights CNTQG_multitrain_ca44.pth \
+  --grid 2x2 \
+  --score-threshold 0.65 \
+  --min-confidence 0.5
+```
+
+Useful options:
+- `--grid ROWSxCOLS` (for example: `2x2`, `6x4`)
+- `--include-prompt-frame` (useful for single-image tasks)
+- `--enforce-color-0-255` (binary threshold filter: value `>150` -> `255`, else `0`)
+- `--prompt-debug-image-path <path>` (save full filtered prompt image for debugging)
+- `--save-debug-dir <dir>` (save downloaded frames)
+- `--insecure` (disable SSL verification if needed)
+
 ## Reproducing Results on FSCD147
 
 This section describes how to reproduce the reported counting and detection results on the **FSCD147** benchmark.
